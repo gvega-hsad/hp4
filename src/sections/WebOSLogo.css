@@ -1,0 +1,24 @@
+/* Figma "Frame 631155": 100px above and below a 242.79×60 logo box */
+.webos-logo {
+  display: flex;
+  justify-content: center;
+  padding: 100px 24px;
+  background: var(--hp-ink);
+}
+
+.webos-logo img {
+  display: block;
+  width: 238.254px;
+  height: auto;
+  margin: 1.7px 1.7px 1.16px 2.79px; /* the logo's inset inside its 242.79×60 box */
+}
+
+@media (max-width: 767px) {
+  .webos-logo {
+    padding: 50px 24px;
+  }
+
+  .webos-logo img {
+    width: 160px;
+  }
+}

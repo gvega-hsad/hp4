@@ -1,0 +1,384 @@
+.magic {
+  padding: 100px 0;
+  background: var(--hp-ink);
+  overflow-x: clip; /* the row's padded sweep box may run past the window */
+}
+
+.magic__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.magic__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reveal-card {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: var(--black);
+}
+
+/* Figma: parchment media is 436px on a 396px card (20px bleed), masked to the rounded card */
+.reveal-card__media {
+  position: absolute;
+  inset: -5.05%;
+  background: var(--hp-butterbeer) url('/assets/parchment.jpg') center / cover;
+}
+
+.reveal-card__num {
+  position: absolute;
+  top: 20.33%; /* 80.5 / 396 */
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--grey-700);
+  border-radius: 70px;
+  color: var(--grey-700);
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -0.72px;
+}
+
+.reveal-card__text {
+  position: absolute;
+  top: 51%; /* 202 / 396 */
+  left: 0;
+  right: 0;
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 40px;
+  text-align: center;
+}
+
+.reveal-card__text .body-2 {
+  color: var(--grey-700);
+}
+
+@media (max-width: 960px) {
+  .magic__cards {
+    grid-template-columns: 1fr;
+    max-width: 396px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+/* ---------- Materialise from smoke ----------
+   When a slot's reveal fires (.is-in), its card condenses out of smoke in
+   place, like the HP_1 hero lockup: an SVG turbulence filter (MagicWords.tsx)
+   dissolves to nothing while the card fades in, so it only turns solid as the
+   smoke clears. Puffs of smoke and gold motes drift off around it, and a glint
+   crosses the card as it settles. All three cards materialise together while
+   one soft light-to-dark mask sweeps across the whole row, left to right, so
+   they read as a single connected reveal; the smoke, motes and glints follow
+   the sweep (--lag) and drift right. Replays on every downward pass. */
+.magic__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.magic__slot {
+  --t: 4.2s; /* keep in sync with FORM_MS in MagicWords.tsx */
+  --delay: 0s; /* all cards together; keep in sync with STAGGER_MS */
+  --lag: calc((var(--d, 1) - 1) * 0.7s); /* effects trail the left-to-right sweep */
+  position: relative;
+}
+
+/* the card and smoke run their own entrance; the slot itself doesn't move */
+.magic__slot.reveal {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+.magic__slot .reveal-card {
+  opacity: 0;
+}
+
+.magic__slot.is-in .reveal-card {
+  animation: magic-materialise var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--delay) both;
+}
+
+@keyframes magic-materialise {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.3;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Left-to-right sweep across the whole row: one mask with a wide soft edge
+   slides over the list. The list is padded (and pulled back with negative
+   margins) well past where the glow and smoke have faded, so the mask box never
+   shows an edge, even on wide monitors; the mask is dropped once the sweep ends. */
+.magic__cards:has(.magic__slot.is-in) {
+  animation: magic-sweep var(--t, 4.2s) cubic-bezier(0.45, 0, 0.55, 1) backwards;
+}
+
+@media (min-width: 961px) {
+  .magic__cards {
+    padding: 160px 280px;
+    margin: -160px -280px;
+  }
+}
+
+/* stacked on narrow screens: each card sweeps on its own as it reveals */
+@media (max-width: 960px) {
+  .magic__cards:has(.magic__slot.is-in) {
+    animation: none;
+  }
+
+  .magic__slot.is-in .reveal-card {
+    animation:
+      magic-materialise var(--t) cubic-bezier(0.45, 0, 0.55, 1) both,
+      magic-sweep var(--t) cubic-bezier(0.45, 0, 0.55, 1) both;
+  }
+
+  .magic__slot {
+    --lag: 0s;
+  }
+}
+
+@keyframes magic-sweep {
+  from {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+/* Smoke: soft parchment-coloured puffs that swell, drift up and thin out.
+   They peak mid-way and have cleared just after the card settles. */
+.magic__smoke {
+  position: absolute;
+  inset: -12% -14%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.magic__smoke i {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 238, 216, 0.55) 0%, rgba(246, 238, 216, 0.18) 45%, rgba(246, 238, 216, 0) 70%);
+  filter: blur(14px);
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.magic__smoke i:nth-child(1) { left: 2%;  top: 52%; --dx: 40px; --dy: -60px; --r: -30deg; --pd: 0s; }
+.magic__smoke i:nth-child(2) { left: 52%; top: 56%; --dx: 120px; --dy: -50px; --r: 25deg;  --pd: 0.12s; }
+.magic__smoke i:nth-child(3) { left: 27%; top: 64%; --dx: 90px;  --dy: -90px; --r: 10deg; --pd: 0.24s; }
+.magic__smoke i:nth-child(4) { left: 8%;  top: 18%; --dx: 60px;  --dy: -40px; --r: -15deg; --pd: 0.45s; }
+.magic__smoke i:nth-child(5) { left: 48%; top: 14%; --dx: 130px; --dy: -46px; --r: 20deg;  --pd: 0.56s; }
+
+.magic__slot.is-in .magic__smoke i {
+  animation: magic-smoke calc(var(--t) + 1s) cubic-bezier(0.45, 0, 0.55, 1) calc(var(--lag) + var(--pd)) both;
+}
+
+@keyframes magic-smoke {
+  0% {
+    opacity: 0;
+    translate: 0 30px;
+    scale: 0.35;
+    rotate: 0deg;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    scale: 1.7;
+    rotate: var(--r);
+  }
+}
+
+/* Sparks: tiny gilded motes that wink on inside the smoke and float upward */
+.magic__sparks {
+  position: absolute;
+  inset: -8% -10%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.magic__sparks b {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow:
+    0 0 6px 2px rgba(255, 217, 138, 0.9),
+    0 0 18px 6px rgba(255, 196, 92, 0.35);
+  opacity: 0;
+}
+
+/* a four-point star glint on a few of them */
+.magic__sparks b:nth-child(3n)::before,
+.magic__sparks b:nth-child(3n)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 1.5px;
+  translate: -50% -50%;
+  background: linear-gradient(90deg, transparent, #fff3cf, transparent);
+}
+
+.magic__sparks b:nth-child(3n)::after {
+  rotate: 90deg;
+}
+
+.magic__sparks b:nth-child(1) { left: 12%; top: 70%; --sx: -18px; --sy2: -120px; --sd: 0.15s; }
+.magic__sparks b:nth-child(2) { left: 30%; top: 82%; --sx: 10px;  --sy2: -150px; --sd: 0.3s; }
+.magic__sparks b:nth-child(3) { left: 50%; top: 76%; --sx: -6px;  --sy2: -170px; --sd: 0.22s; }
+.magic__sparks b:nth-child(4) { left: 70%; top: 84%; --sx: 16px;  --sy2: -140px; --sd: 0.4s; }
+.magic__sparks b:nth-child(5) { left: 88%; top: 68%; --sx: 22px;  --sy2: -110px; --sd: 0.26s; }
+.magic__sparks b:nth-child(6) { left: 6%;  top: 34%; --sx: -14px; --sy2: -90px;  --sd: 0.55s; }
+.magic__sparks b:nth-child(7) { left: 92%; top: 30%; --sx: 12px;  --sy2: -96px;  --sd: 0.62s; }
+.magic__sparks b:nth-child(8) { left: 40%; top: 10%; --sx: -8px;  --sy2: -70px;  --sd: 0.8s; }
+.magic__sparks b:nth-child(9) { left: 64%; top: 6%;  --sx: 8px;   --sy2: -76px;  --sd: 0.9s; }
+
+.magic__slot.is-in .magic__sparks b {
+  animation: magic-spark 3.8s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--lag) + var(--sd)) both;
+}
+
+@keyframes magic-spark {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.2;
+  }
+  15% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  30% {
+    opacity: 0.4;
+    scale: 0.8;
+  }
+  45% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--sx) var(--sy2);
+    scale: 0.4;
+  }
+}
+
+/* Gilded glint: a band of warm light sweeps across the card as it settles */
+.magic__slot .reveal-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 243, 207, 0) 35%,
+    rgba(255, 243, 207, 0.7) 47%,
+    rgba(255, 217, 138, 0.85) 50%,
+    rgba(255, 243, 207, 0.7) 53%,
+    rgba(255, 243, 207, 0) 65%
+  );
+  mix-blend-mode: soft-light;
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+.magic__slot.is-in .reveal-card::after {
+  animation: magic-glint 2.2s ease-in-out calc(var(--lag) + var(--t) * 0.86) both;
+}
+
+@keyframes magic-glint {
+  to {
+    translate: 120% 0;
+  }
+}
+
+/* and a warm halo that blooms behind the card as it lands, then fades */
+.magic__slot::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 217, 138, 0.35), rgba(255, 217, 138, 0));
+  filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.magic__slot.is-in::before {
+  animation: magic-halo 3.8s ease-in-out calc(var(--lag) + var(--t) * 0.55) both;
+}
+
+@keyframes magic-halo {
+  0% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  40% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic__slot .reveal-card {
+    opacity: 1;
+  }
+
+  .magic__slot.is-in .reveal-card,
+  .magic__slot.is-in .reveal-card::after,
+  .magic__slot.is-in::before,
+  .magic__slot.is-in .magic__smoke i,
+  .magic__slot.is-in .magic__sparks b,
+  .magic__cards:has(.magic__slot.is-in) {
+    animation: none;
+  }
+}

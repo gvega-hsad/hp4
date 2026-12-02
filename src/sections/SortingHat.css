@@ -1,0 +1,386 @@
+.sorting {
+  padding: 100px 0 50px;
+  background: var(--hp-ink);
+}
+
+.sorting__inner {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  min-height: 777px;
+}
+
+.sorting__copy {
+  display: flex;
+  flex: 0 0 480px;
+  flex-direction: column;
+  gap: 50px;
+  padding-top: 74px;
+}
+
+.sorting__text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 29px; /* empty 13px eyebrow slot + 16px gap */
+  padding-right: 50px;
+}
+
+.sorting__qr {
+  position: relative;
+  width: 430px;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.sorting__qr-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sorting__qr-code {
+  position: absolute;
+  left: 20.31%;
+  top: 20.93%;
+  width: 59.22%;
+  height: 58.91%;
+}
+
+/* "FPO" stamp over the QR code, matching the one burned into the season video */
+.sorting__qr {
+  container-type: inline-size;
+}
+
+.sorting__fpo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 900;
+  font-size: 32cqw;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: rgba(220, 40, 40, 0.6);
+  pointer-events: none;
+}
+
+/* ---- Phone panel (Figma frame 732×732) ---- */
+.sorting__panel {
+  position: relative;
+  flex: 0 0 732px;
+  height: 732px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--hp-aubergine) url('/assets/aubergine-leather.jpg') center / cover;
+}
+
+.sorting__phone {
+  position: absolute;
+  left: 138.84px;
+  top: 71.24px;
+  width: 470.774px;
+  height: 971.251px;
+}
+
+.sorting__screen {
+  position: absolute;
+  left: 20.05px;
+  top: 17.82px;
+  width: 432.162px;
+  height: 937.094px;
+  max-width: none;
+  object-fit: cover;
+  border: 0.701px solid var(--white);
+  border-radius: 63.093px;
+}
+
+/* "FPO" stamp on the phone screen, centred on the part the panel shows
+   (the panel clips the phone at 660.76px in its own coordinates) */
+.sorting__screen-fpo {
+  position: absolute;
+  left: 20.05px;
+  top: 17.82px;
+  width: 432.162px;
+  height: 642.94px;
+  display: grid;
+  place-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 900;
+  font-size: 140px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: rgba(220, 40, 40, 0.6);
+  pointer-events: none;
+}
+
+.sorting__frame {
+  position: absolute;
+  inset: 0;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+.sorting__frame img {
+  position: absolute;
+  left: -287.37px;
+  top: -0.74px;
+  width: 1046.991px;
+  height: 974.221px;
+  max-width: none;
+  object-fit: cover;
+}
+
+.sorting__glow {
+  position: absolute;
+  left: calc(38px - 60px);
+  top: calc(691.62px - 60px);
+  width: 779px;
+  height: 251px;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* ---------- Entrance (the text keeps the page's standard reveal) ----------
+   A slower sequence keyed to the phone panel: the panel rises in first, then the
+   floral frame around the QR code, then the code itself fades in place.
+   Replays on every downward pass (the panel's reveal re-arms). */
+.sorting {
+  --slow: cubic-bezier(0.4, 0.05, 0.2, 1);
+}
+
+.sorting__panel.reveal {
+  translate: 0 70px;
+  transition:
+    opacity 2.2s var(--slow),
+    translate 2.4s var(--slow);
+  transition-delay: 0s;
+}
+
+.sorting__panel.reveal.is-in {
+  translate: 0 0;
+}
+
+.sorting__qr-frame {
+  opacity: 0;
+  translate: 0 40px;
+}
+
+.sorting__qr-code,
+.sorting__fpo {
+  opacity: 0;
+}
+
+.sorting:has(.sorting__panel.is-in) .sorting__qr-frame {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 2s var(--slow) 0.9s,
+    translate 2.2s var(--slow) 0.9s;
+}
+
+.sorting:has(.sorting__panel.is-in) .sorting__qr-code,
+.sorting:has(.sorting__panel.is-in) .sorting__fpo {
+  opacity: 1;
+  transition: opacity 1.6s ease-in-out 2.1s;
+}
+
+/* stacked (≤1260px): the QR sits above the phone, so it follows the text instead */
+@media (max-width: 1260px) {
+  .sorting:has(.sorting__text .reveal.is-in) .sorting__qr-frame {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 2s var(--slow) 0.5s,
+      translate 2.2s var(--slow) 0.5s;
+  }
+
+  .sorting:has(.sorting__text .reveal.is-in) .sorting__qr-code,
+  .sorting:has(.sorting__text .reveal.is-in) .sorting__fpo {
+    opacity: 1;
+    transition: opacity 1.6s ease-in-out 1.7s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorting__qr-frame,
+  .sorting__qr-code,
+  .sorting__fpo {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+.sorting__cta {
+  display: none; /* desktop: the QR is the call to action */
+}
+
+@media (max-width: 1260px) {
+  .sorting__cta {
+    display: inline-flex;
+    width: 100%; /* same width as the body copy */
+    margin-top: 8px;
+  }
+
+  .sorting__inner {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sorting__copy {
+    flex-basis: auto;
+    width: min(732px, 100%);
+    padding-top: 0;
+  }
+
+  .sorting__qr {
+    width: min(430px, 100%);
+  }
+
+  .sorting__panel {
+    flex-basis: auto;
+    width: 732px;
+    max-width: 100%;
+  }
+
+  .sorting__phone {
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* ---------- Everything below desktop: copy, then the phone panel as the large image with
+   the QR card overlapping its bottom edge (mobile media template). On tablets the panel
+   stops growing at its 732px desktop size and everything centres on it. ---------- */
+@media (max-width: 767px) {
+  .sorting {
+    padding-bottom: 50px; /* half: the Sorting Hat → SKU gap is 100px on phones */
+  }
+}
+
+@media (max-width: 1260px) {
+  .sorting__inner {
+    display: grid;
+    grid-template-areas:
+      'text'
+      'media'
+      'qr';
+    gap: 32px;
+    min-height: 0;
+  }
+
+  .sorting__copy {
+    display: contents;
+  }
+
+  .sorting__text {
+    grid-area: text;
+    justify-self: center;
+    width: min(732px, 100%);
+    padding: 0;
+  }
+
+  /* large image: the aubergine phone panel as a full-width square */
+  .sorting__panel {
+    grid-area: media;
+    justify-self: center;
+    width: min(732px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /* the composited phone, scaled with the panel (--pz = panel width / 732) */
+  .sorting__phone {
+    top: calc(71.24px * var(--pz, 0.47));
+    left: 50%;
+    translate: -50% 0;
+    scale: var(--pz, 0.47);
+    transform-origin: 50% 0;
+  }
+
+  .sorting__glow {
+    left: calc(-22px * var(--pz, 0.47));
+    top: calc(631.62px * var(--pz, 0.47));
+    width: calc(779px * var(--pz, 0.47));
+    height: calc(251px * var(--pz, 0.47));
+  }
+
+  /* QR frame (per the mobile comp): an open cream frame, 75% of the panel's width and
+     1.43:1, centred under the phone panel and tucked up over its bottom edge (its top
+     line between the phone's CTA and "New Series") — no fill, so the panel shows through where they overlap. The
+     code is 46% of the frame's width, centred. */
+  .sorting__qr {
+    grid-area: qr;
+    z-index: 1;
+    container-type: inline-size;
+    justify-self: center;
+    width: calc(0.75 * min(732px, 100%)); /* 75% of the panel */
+    aspect-ratio: 720 / 592; /* the mock's, a little taller for room under the code */
+    /* row gap + overlap: the frame's top line lands between the phone's "Get Sorted"
+       button and "New Series" (90% down the square panel, so 10% of its width) */
+    margin-top: calc(-32px - 0.1 * min(732px, 100%)); /* % = the grid column's width */
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+
+  .sorting__fpo {
+    top: 4%; /* centred on the code, which sits at 52% here */
+    font-size: 26cqw;
+  }
+
+  .sorting__qr-code {
+    left: 50%;
+    top: 52%; /* same room above as before; more down to the bottom lines */
+    width: auto;
+    height: 56%; /* 46% of the width, on a frame 82.2% of the width tall */
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+
+  /* the square artwork's frame img is replaced by the stretchable border below */
+  .sorting__qr-frame {
+    display: none;
+  }
+
+  /* Nine-slice frame from qr-frame-corners.png (1253px square, cream): built from the
+     original artwork with the sprig kept only at the top-right corner and the same piece
+     turned round for the bottom-left; plain double lines elsewhere. At the frame's height
+     (82.22cqw) the corners and sides keep their drawn proportions; only the plain middle
+     of the top and bottom lines stretches. Slices (image px): 200 540 200 540. */
+  .sorting__qr::after {
+    --k: calc(82.22cqw / 1253); /* image px → frame px (frame height = 592/720 = 82.22cqw) */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-width: calc(200 * var(--k)) calc(540 * var(--k)) calc(200 * var(--k)) calc(540 * var(--k));
+    border-image: url('/assets/qr-frame-corners.png') 200 540 200 540 stretch;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 40px;
+  }
+
+  /* same entrance as the frame image had: after the text, then the code fades in */
+  .sorting:has(.sorting__text .reveal.is-in) .sorting__qr::after {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 2s var(--slow) 0.5s,
+      translate 2.2s var(--slow) 0.5s;
+  }
+}
+
+@media (max-width: 1260px) and (prefers-reduced-motion: reduce) {
+  .sorting__qr::after {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+

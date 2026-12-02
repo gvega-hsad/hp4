@@ -1,0 +1,395 @@
+.houses {
+  padding: 100px 0 21px; /* Figma frame clips the 898px row to 819px */
+  background: var(--hp-ink);
+  /* each crest's banner box is wider than its cell (for the unrolling animation); at
+     narrow two-column widths it reached past the window and caused a sideways scroll */
+  overflow-x: clip;
+}
+
+.houses__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+/* Empty 13px eyebrow slot kept from the Figma CTAwithText */
+.houses__header {
+  padding-top: 29px;
+  max-width: 984px;
+}
+
+.houses__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.house {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Figma: tall wallpaper art cropped to its crest, inside a 291px rounded square */
+.house__crest {
+  container-type: inline-size; /* cqw = 1% of the square's width */
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  clip-path: inset(0 round var(--radius-lg));
+}
+
+/* The art at its resting crop (Figma): 116.84% wide, offset so the crest is centred */
+.house__art {
+  position: absolute;
+  left: -8.56%; /* (-5.16% of 310 - 9) / 291 */
+  top: -75.34%; /* (-67.82% of 310 - 9) / 291 */
+  width: 116.84%;
+  transform-origin: 0 0;
+}
+
+.house__banner {
+  --unroll: 0; /* 0 = rolled up at the top, 1 = fully unfurled */
+  position: relative;
+  transform-origin: 50% 0; /* sways from its top edge */
+}
+
+/* the unfurled part of the cloth: everything above the roll */
+.house__sheet {
+  clip-path: inset(0 0 calc((1 - var(--unroll)) * 100%) 0);
+}
+
+.house__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+/* the roll: a cloth cylinder in the house colour that travels down as it unfurls,
+   getting thinner as it pays out, and is gone once the banner is down */
+.house__roll {
+  position: absolute;
+  /* as wide as the cloth at the line it's paying out: full width down the straight
+     sides (to 79.6% of the length), then narrowing with the tail to its point */
+  --cloth: clamp(0, (0.997 - var(--unroll)) / 0.201, 1);
+  left: 50%;
+  width: calc(var(--cloth) * 103%);
+  top: calc(var(--unroll) * 100%);
+  height: calc(15% * (1 - var(--unroll) * 0.5) * 0.3626); /* % of width via the art's aspect */
+  translate: -50% -50%;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--house) 45%, #000) 0%,
+      var(--house) 26%,
+      color-mix(in srgb, var(--house) 55%, #fff) 46%,
+      var(--house) 64%,
+      color-mix(in srgb, var(--house) 40%, #000) 100%
+    );
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.house__download {
+  padding-inline: 0; /* left-aligned with the copy above */
+}
+
+/* ---------- Entrance: unfurl, settle, then frame the crest ----------
+   When a house reveals (.is-in), its banner starts as a roll at the top of the
+   square, just under the section copy, and unfurls downward: the roll travels down
+   paying out cloth and thins as it goes, while the banner sways a little; once down it
+   settles with a damped swing. One house at a time (--d). Then it zooms into its crest
+   while the rounded square closes in around it (Figma's crop), and the house's name,
+   copy and CTA rise in. Replays on every downward pass. */
+@property --unroll {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.house {
+  --i: calc(var(--d, 1) - 1);
+  --drop-at: calc(var(--i) * 0.34s);
+  --frame-at: calc(var(--drop-at) + 2.2s);
+}
+
+/* the house runs its own entrance, not the generic rise */
+.house.reveal {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+/* hanging: the full banner, 84% of the column wide, centred, hung from the top of the
+   square (translate/scale from the resting crop); the square is open around it */
+.house .house__art {
+  transform: translate(16.56cqw, 75.34cqw) scale(0.7189);
+}
+
+.house .house__crest {
+  clip-path: inset(-20% 2% -140% 2% round 6px);
+}
+
+.house .house__art img {
+  /* the banner's own outline (straight sides, pointed tail), kept on at all times so
+     the art's white background never shows, while hanging or while cropping (the final
+     crest crop sits well inside the outline) */
+  clip-path: polygon(0.7% 0.3%, 99.3% 0.3%, 99.3% 79.6%, 50% 99.7%, 0.7% 79.6%);
+}
+
+.house .house__text,
+.house .house__download {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.house.is-in .house__banner {
+  animation:
+    house-unroll 1.5s cubic-bezier(0.45, 0.05, 0.3, 1) var(--drop-at) both,
+    house-sway 2.3s ease-in-out var(--drop-at) both;
+}
+
+.house.is-in .house__roll {
+  animation: house-roll 1.5s linear var(--drop-at) both;
+}
+
+.house.is-in .house__art {
+  transform: none;
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1) var(--frame-at);
+}
+
+/* framing starts from the banner's own bounds and eases to the rounded square */
+.house.is-in .house__crest {
+  animation: house-frame 1.2s cubic-bezier(0.65, 0, 0.35, 1) var(--frame-at) forwards;
+}
+
+@keyframes house-frame {
+  from {
+    clip-path: inset(0 8% -132% 8% round 6px);
+  }
+  to {
+    clip-path: inset(0 round var(--radius-lg));
+  }
+}
+
+.house.is-in .house__text,
+.house.is-in .house__download {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--frame-at) + 0.45s),
+    translate 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--frame-at) + 0.45s);
+}
+
+.house.is-in .house__download {
+  transition-delay: calc(var(--frame-at) + 0.6s);
+}
+
+@keyframes house-unroll {
+  from {
+    --unroll: 0;
+  }
+  to {
+    --unroll: 1;
+  }
+}
+
+/* the roll appears at the top, rides down with the cloth, and is gone at the tail */
+@keyframes house-roll {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* a little flutter while unfurling, then a damped swing to rest once it's down */
+@keyframes house-sway {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -0.8deg;
+  }
+  48% {
+    rotate: 1deg;
+  }
+  64% {
+    rotate: -2.2deg;
+  }
+  76% {
+    rotate: 1.4deg;
+  }
+  87% {
+    rotate: -0.6deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house .house__art,
+  .house .house__crest,
+  .house .house__banner,
+  .house .house__roll,
+  .house .house__art img,
+  .house .house__text,
+  .house .house__download {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .house .house__art {
+    transform: none;
+  }
+
+  .house .house__banner {
+    --unroll: 1;
+  }
+
+  .house .house__crest {
+    clip-path: inset(0 round var(--radius-lg));
+  }
+
+  .house .house__art img,
+  .house .house__text,
+  .house .house__download {
+    opacity: 1;
+    translate: none;
+    clip-path: none;
+  }
+}
+
+.house__text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.house__download {
+  margin-top: 24px;
+  color: var(--hp-butterbeer);
+  font-family: var(--font-goudy);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .houses__grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 48px;
+  }
+}
+
+/* the stepper is for the phone carousel only */
+.houses__stepper {
+  display: none;
+}
+
+/* ---------- Phones: a swipeable carousel of houses with a stepper ---------- */
+@media (max-width: 767px) {
+  .houses__grid {
+    display: flex;
+    gap: 48px; /* the next house stays fully off screen */
+    margin-inline: -24px; /* run to the screen edges; cards keep the page margin */
+    padding: 48px 24px; /* room for the roll above; the bottom matches the cards' clip margin so the row has no vertical play */
+    overflow-x: auto;
+    overflow-y: hidden; /* sideways only: the hanging banner's overflow mustn't make the row scroll up and down */
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+
+  .houses__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .house {
+    --i: 0; /* each house starts on its own as it's swiped into view (no stagger) */
+    flex: 0 0 calc(100vw - 48px); /* one house at a time, no peek */
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    /* the oversized crest art / hanging banner mustn't add scroll height to the row; the
+       margin leaves room for the roll above and the banner's full hang (nothing visible
+       is trimmed) */
+    overflow: clip;
+    overflow-clip-margin: 48px;
+  }
+
+  /* the banner hangs smaller here so the whole unrolled banner fits inside the row
+     (a horizontal scroller clips anything below it): 60% of the card wide */
+  .house .house__art {
+    transform: translate(28.56cqw, 75.34cqw) scale(0.5135);
+  }
+
+  .house .house__crest {
+    clip-path: inset(-20% 18% -70% 18% round 6px);
+  }
+
+  @keyframes house-frame {
+    from {
+      clip-path: inset(0 20% -66% 20% round 6px);
+    }
+    to {
+      clip-path: inset(0 round var(--radius-lg));
+    }
+  }
+
+  .houses__stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    height: 56px;
+    margin-top: -64px; /* offsets the row's 48px bottom padding (was 8px) */
+  }
+
+  .houses__stepper > button {
+    display: flex;
+    padding: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+
+  .houses__stepper > button img {
+    filter: invert(1); /* white arrows on the dark page */
+  }
+
+  .houses__stepper > button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .houses__dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .houses__dots button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #4a4a4a;
+    transition: background 200ms ease;
+  }
+
+  .houses__dots button.is-active {
+    background: #b1b1b1;
+  }
+}

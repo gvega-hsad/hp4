@@ -1,0 +1,148 @@
+.gallery {
+  position: relative;
+  overflow-x: clip; /* panels waiting off-screen never widen the page */
+  padding: 100px 0 139px; /* includes Figma's 24px gap + 15px caption slot */
+  /* one leather tile, never narrower than the window, so no tiling seams at the sides */
+  background: var(--hp-aubergine) url('/assets/aubergine-leather.jpg') center top / max(1600px, 100%) auto repeat-y;
+}
+
+.gallery__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.gallery__accordion {
+  display: flex;
+  gap: 24px;
+  height: 600px;
+}
+
+.gallery__panel {
+  --ease: cubic-bezier(0.45, 0, 0.55, 1);
+  position: relative;
+  /* every panel keeps a 64px basis; only flex-grow changes, driven per frame by
+     useRowWeights (GalleryDisplay.tsx) so the grows always sum to exactly 1: the row
+     is always full width and the first/last images never leave their margins, even
+     when the cursor changes panels mid-animation. */
+  flex: 0 0 64px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+}
+
+.gallery__panel.is-active {
+  flex-grow: 1;
+}
+
+/* the expanded image opens in the lightbox */
+.gallery__panel.is-active {
+  cursor: zoom-in;
+}
+
+/* the accordion runs its own entrance (GalleryDisplay.tsx), not the generic rise */
+.gallery__accordion.reveal {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+/* before the entrance: nothing shown, layout at rest so it can be measured */
+.gallery__accordion[data-phase="waiting"] .gallery__panel {
+  opacity: 0;
+  transition: none;
+}
+
+/* during the entrance: panels placed frame by frame (left/width/opacity from JS) */
+.gallery__accordion[data-phase="entering"] {
+  position: relative;
+}
+
+.gallery__accordion[data-phase="entering"] .gallery__panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  opacity: 0;
+  transition: none;
+}
+
+.gallery__panel img {
+  position: absolute;
+  top: 50%;
+  right: -12px; /* (908 − 884) / 2: the open panel shows the same centred crop as Figma */
+  translate: 0 -50%;
+  /* fixed size, pinned to the panel's right edge in every state. Panels fold against a
+     fixed right edge, so the picture holds still while its window closes instead of
+     sliding inside it, and nothing re-anchors when the entrance hands off. */
+  width: max(908px, 102.72%);
+  height: 622px;
+  max-width: none;
+  object-fit: cover;
+}
+
+.gallery__panel:focus-visible {
+  outline: 2px solid var(--hp-butterbeer);
+  outline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .gallery {
+    padding-bottom: 100px;
+  }
+
+  .gallery__accordion {
+    height: 420px;
+    gap: 12px;
+  }
+
+  .gallery__panel {
+    flex-basis: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__panel,
+  .gallery__panel img {
+    transition: none;
+  }
+}
+
+/* ---------- Phones: a vertical accordion ----------
+   The open image is a tall frame with the other four as slim bars; the entrance is the
+   same cascade as desktop but rising from the bottom of the screen (GalleryDisplay.tsx),
+   so the stack is laid out bottom-up (column-reverse): it lands with the first image
+   open at the bottom and the others folded above it. */
+@media (max-width: 767px) {
+  .gallery__accordion {
+    flex-direction: column-reverse;
+    height: 560px;
+    gap: 10px;
+  }
+
+  .gallery__panel {
+    flex: 0 0 44px;
+    width: 100%;
+  }
+
+  /* image pinned to the panel's top edge (the far side from the entry, where folding
+     panels stay put), sized to the open frame and centred across */
+  .gallery__panel img {
+    top: 0;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    width: auto;
+    min-width: 100%;
+    height: 344px; /* 560 − 4 × (44 + 10): the open frame */
+  }
+
+  .gallery__accordion[data-phase="entering"] .gallery__panel {
+    width: 100%;
+    height: auto;
+  }
+}
